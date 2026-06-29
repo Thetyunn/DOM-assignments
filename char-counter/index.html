@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Character Counter</title>
+
+    <style>
+      .container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding-top: 100px;
+      }
+
+      textarea {
+        width: 300px;
+        height: 150px;
+        border: 1px solid pink;
+        transition: 0.3s;
+      }
+
+      textarea:hover {
+        box-shadow: 0 0 10px pink;
+      }
+
+      textarea:focus {
+        border: 1px solid pink;
+        outline: none;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <h1>Character Counter</h1>
+
+      <textarea id="text" oninput="charCount()">Type something...</textarea>
+
+      <p>Character count: <span id="count">0</span>/150</p>
+    </div>
+
+    <script>
+      function charCount() {
+        const text = document.getElementById("text");
+        const count = document.getElementById("count");
+
+        count.textContent = text.value.length;
+
+        if (text.value.length >= 150) {
+          count.style.color = "red";
+        } else {
+          count.style.color = "black";
+        }
+      }
+    </script>
+  </body>
+</html>
