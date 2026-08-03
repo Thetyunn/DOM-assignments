@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BMI Calculator</title>
+    <!-- Bootstrap 5 CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-light p-4">
+    <div class="container my-4" style="max-width: 500px">
+      <div class="card shadow-sm p-4">
+        <h2 class="text-center mb-4">BMI Calculator</h2>
+
+        <!-- Mode Selection -->
+        <div class="mb-3">
+          <label for="unitMode" class="form-label font-weight-bold"
+            >Select Unit Mode:</label
+          >
+          <select id="unitMode" class="form-select" onchange="switchMode()">
+            <option value="simple">Simple Data (lbs / ft & in)</option>
+            <option value="standard">Standard (lbs / total inches)</option>
+            <option value="metric">Metric (kg / cm)</option>
+          </select>
+        </div>
+
+        <hr />
+
+        <!-- Dynamic Weight Input -->
+        <div class="mb-3" id="weightContainer">
+          <label id="weightLabel" for="weight" class="form-label"
+            >Weight (in lbs):</label
+          >
+          <input
+            type="number"
+            id="weight"
+            class="form-input form-control"
+            placeholder="Enter weight"
+          />
+        </div>
+
+        <!-- Dynamic Height Input -->
+        <div class="mb-3">
+          <label id="heightLabel" class="form-label"
+            >Height (in feet and inches):</label
+          >
+
+          <!-- Standard/Metric Height Input -->
+          <div id="singleHeightBox">
+            <input
+              type="number"
+              id="heightSingle"
+              class="form-input form-control"
+              placeholder="Enter height"
+            />
+          </div>
+
+          <!-- Simple Mode Dual Height Input (Feet & Inches) -->
+          <div id="feetInchesBox" class="row g-2">
+            <div class="col">
+              <input
+                type="number"
+                id="heightFeet"
+                class="form-input form-control"
+                placeholder="Feet"
+              />
+            </div>
+            <div class="col">
+              <input
+                type="number"
+                id="heightInches"
+                class="form-input form-control"
+                placeholder="Inches"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="d-flex gap-2 mb-4">
+          <button class="btn btn-primary w-50" onclick="computeBMI()">
+            Compute BMI
+          </button>
+          <button class="btn btn-secondary w-50" onclick="clearData()">
+            Clear Data
+          </button>
+        </div>
+
+        <!-- Result Display -->
+        <div class="card bg-white p-3 border">
+          <label class="form-label font-weight-bold">BMI Result:</label>
+          <div id="bmiResult" class="fw-bold fs-5 text-secondary">
+            Enter your data above and click "Compute BMI"
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+      // Initialize UI on page load
+      window.onload = function () {
+        switchMode();
+      };
+
+      // DOM Function: Toggles input controls based on mode selected
+      function switchMode() {
+        const mode = document.getElementById("unitMode").value;
+        const weightLabel = document.getElementById("weightLabel");
+        const heightLabel = document.getElementById("heightLabel");
+        const singleBox = document.getElementById("singleHeightBox");
+        const feetInchesBox = document.getElementById("feetInchesBox");
+
+        clearData(); // Reset inputs when mode changes
+
+        if (mode === "simple") {
+          weightLabel.textContent = "Weight (in lbs):";
+          heightLabel.textContent = "Height (in feet and inches):";
+          singleBox.style.display = "none";
+          feetInchesBox.style.display = "flex";
+        } else if (mode === "standard") {
+          weightLabel.textContent = "Weight (in lbs):";
+          heightLabel.textContent = "Height (in inches):";
+          singleBox.style.display = "block";
+          feetInchesBox.style.display = "none";
+        } else if (mode === "metric") {
+          weightLabel.textContent = "Weight (in kg):";
+          heightLabel.textContent = "Height (in cm):";
+          singleBox.style.display = "block";
+          feetInchesBox.style.display = "none";
+        }
+      }
+
+      // Calculation Function: Reads inputs and performs unit math
+      function computeBMI() {
+        const mode = document.getElementById("unitMode").value;
+        const weight = parseFloat(document.getElementById("weight").value);
+        let bmi = 0;
+
+        if (isNaN(weight) || weight <= 0) {
+          alert("Please enter a valid positive weight.");
+          return;
+        }
+
+        if (mode === "simple") {
+          const feet =
+            parseFloat(document.getElementById("heightFeet").value) || 0;
+          const inches =
+            parseFloat(document.getElementById("heightInches").value) || 0;
+          const totalInches = feet * 12 + inches;
+
+          if (totalInches <= 0) {
+            alert("Please enter a valid height in feet and/or inches.");
+            return;
+          }
+          // Imperial BMI Formula: (lbs / inches^2) * 703
+          bmi = (weight / (totalInches * totalInches)) * 703;
+        } else if (mode === "standard") {
+          const inches = parseFloat(
+            document.getElementById("heightSingle").value,
+          );
+          if (isNaN(inches) || inches <= 0) {
+            alert("Please enter a valid height in inches.");
+            return;
+          }
+          bmi = (weight / (inches * inches)) * 703;
+        } else if (mode === "metric") {
+          const cm = parseFloat(document.getElementById("heightSingle").value);
+          if (isNaN(cm) || cm <= 0) {
+            alert("Please enter a valid height in centimeters.");
+            return;
+          }
+          const meters = cm / 100;
+          // Metric BMI Formula: kg / meters^2
+          bmi = weight / (meters * meters);
+        }
+
+        displayResult(bmi);
+      }
+
+      // Categorization Function: Maps numeric BMI to specified ranges
+      function displayResult(bmi) {
+        const resultDiv = document.getElementById("bmiResult");
+        const formattedBMI = bmi.toFixed(1);
+        let category = "";
+        let alertClass = "";
+
+        if (bmi < 18.5) {
+          category = "Underweight";
+          alertClass = "text-primary";
+        } else if (bmi >= 18.5 && bmi <= 24.9) {
+          category = "Healthy Weight";
+          alertClass = "text-success";
+        } else if (bmi >= 25.0 && bmi <= 29.9) {
+          category = "Overweight";
+          alertClass = "text-warning";
+        } else {
+          // bmi >= 30.0
+          category = "Obese";
+          alertClass = "text-danger";
+        }
+
+        resultDiv.className = `fw-bold fs-5 ${alertClass}`;
+        resultDiv.innerHTML = `${formattedBMI} &mdash; ${category}`;
+      }
+
+      // Reset Function: Clears all input fields
+      function clearData() {
+        document.getElementById("weight").value = "";
+        document.getElementById("heightSingle").value = "";
+        document.getElementById("heightFeet").value = "";
+        document.getElementById("heightInches").value = "";
+
+        const resultDiv = document.getElementById("bmiResult");
+        resultDiv.className = "fw-bold fs-5 text-secondary";
+        resultDiv.textContent = 'Enter your data above and click "Compute BMI"';
+      }
+    </script>
+  </body>
+</html>
